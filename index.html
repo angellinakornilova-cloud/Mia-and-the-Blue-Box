@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mia and the Blue Box · English Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:'Fredoka', 'Segoe UI', sans-serif;
+    color:#1a1a2e;
+    min-height:100vh;
+    overflow-x:hidden;
+    padding-bottom:160px;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- ФОН ---------- */
+  #bg{
+    position:fixed;inset:0;z-index:-4;
+    background: linear-gradient(45deg, #ffd3a5, #fd6585, #fad0c4, #ffd1ff, #a18cd1, #fbc2eb);
+    background-size: 400% 400%;
+    animation: iridescent 20s ease infinite;
+  }
+  @keyframes iridescent {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ---------- АНИМАЦИЯ ---------- */
+  #floating-elements { position:fixed; inset:0; z-index:-3; pointer-events:none; overflow:hidden; }
+  .bubble {
+    position:absolute; border-radius:50%; opacity:0;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.2));
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0.5); opacity:0; }
+    10% { opacity:0.6; }
+    90% { opacity:0.6; }
+    100% { transform: translateY(-20vh) scale(1.2); opacity:0; }
+  }
+  .leaf { position:absolute; opacity:0; font-size:24px; animation: swayFall linear infinite; }
+  @keyframes swayFall {
+    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity:0; }
+    10% { opacity:0.7; }
+    90% { opacity:0.7; }
+    100% { transform: translateY(110vh) translateX(50px) rotate(360deg); opacity:0; }
+  }
+
+  #stars{position:fixed;inset:0;z-index:-2;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+  .star{position:absolute;background:#fff;border-radius:50%;box-shadow:0 0 6px #fff;animation:twinkle 3s infinite ease-in-out}
+  @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+
+  /* ---------- ПОЛЯНКА ---------- */
+  #meadow{position:fixed;bottom:0;left:0;width:100%;height:24vh;z-index:-1;pointer-events:none;opacity:.85;transition:opacity 1.4s ease}
+  #meadow svg{width:100%;height:100%;display:block}
+  #flowers{position:fixed;bottom:0;left:0;width:100%;height:24vh;z-index:10;pointer-events:none}
+  .flower{
+    position:absolute;bottom:0;opacity:0;transform:translateY(30px) scale(.6);
+    transition:.8s cubic-bezier(.2,.9,.3,1.4);filter:drop-shadow(0 5px 8px rgba(0,0,0,.15));font-size:32px;
+  }
+  .flower.show{opacity:1;transform:translateY(0) scale(1)}
+
+  /* ---------- HUD ---------- */
+  #hud{
+    position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:16px 22px;
+    background:rgba(255,255,255,0.4);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+    border-bottom:1px solid rgba(255,255,255,0.6);
+  }
+  .brand{font-weight:700;color:#4a2c8a;font-size:20px;white-space:nowrap;text-shadow:0 1px 2px #fff}
+  .progress{flex:1;height:16px;background:rgba(255,255,255,0.6);border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,0.1)}
+  #bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff9a9e,#fecfef,#a1c4fd);transition:width .5s ease}
+  #soundBtn{font-size:22px;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:#fff;box-shadow:0 4px 15px rgba(110,80,170,.2);transition:0.2s;}
+  #soundBtn:hover{transform:scale(1.05)}
+
+  /* ---------- КАРТОЧКА ---------- */
+  #stage{display:flex;justify-content:center;padding:30px 16px 60px}
+  .card{
+    width:100%;max-width:900px;background:rgba(255,255,255,0.8);
+    backdrop-filter:blur(25px) saturate(150%);-webkit-backdrop-filter:blur(25px) saturate(150%);
+    border-radius:36px;padding:34px 40px;box-shadow:0 25px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.9) inset;
+    border:2px solid rgba(255,255,255,0.9);animation:cardIn .65s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+
+  .scene{text-align:center;font-size:64px;line-height:1.2;letter-spacing:6px;margin-bottom:10px;filter:drop-shadow(0 10px 15px rgba(120,80,180,.3));animation:floaty 4.5s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .title{font-size:26px;color:#4a2c8a;margin-bottom:20px;text-align:center;font-weight:700;letter-spacing:.5px}
+  .story{font-size:24px;line-height:3.2;color:#1a1a2e;font-weight:400}
+  @media(max-width:620px){.story{font-size:20px;line-height:3}}
+
+  /* ---------- ПРОПУСКИ ---------- */
+  .blank{
+    display:inline-block;position:relative;min-width:90px;padding:4px 14px;margin:6px 4px;
+    border-radius:14px;border:2px dashed #8e6fd8;background:rgba(244,238,255,0.9);color:#5b3fa0;
+    font-weight:600;font-size:22px;text-align:center;cursor:pointer;transition:transform .15s,background .2s,border-color .2s;
+    vertical-align:middle;user-select:none;box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  }
+  .blank:hover{background:#e9dcff;transform:translateY(-2px);box-shadow:0 6px 15px rgba(142,111,216,0.2)}
+  .blank.ok{border:2px solid #46b96a;border-style:solid;background:#e8faee;color:#268a4a;cursor:default;transform:none;box-shadow:0 4px 10px rgba(70,185,106,0.2);}
+  .blank.bad{animation:shake .4s;border-color:#ec7a7a;background:#fff0f0}
+
+  .input-wrap{display:inline-block;position:relative;margin:6px 4px;vertical-align:middle}
+  .blank-input{
+    width:12ch;font:inherit;font-weight:600;font-size:22px;color:#5b3fa0;text-align:center;
+    background:rgba(247,242,255,0.9);border:2px dashed #8e6fd8;border-radius:14px;padding:4px 8px;outline:none;transition:.2s;
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  }
+  .blank-input:focus{border-color:#6a4fa0;background:#fff;box-shadow:0 0 0 5px rgba(142,111,216,.2)}
+  .blank-input.ok{border:2px solid #46b96a;border-style:solid;background:#e8faee;color:#268a4a}
+  .blank-input.bad{animation:shake .4s;border-color:#ec7a7a;background:#fff0f0}
+
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+  /* ---------- ПОПОВЕР ---------- */
+  .pop{
+    position:fixed;left:0;top:0;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+    padding:12px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(70,40,130,.4), 0 0 0 2px rgba(180,150,240,.3);
+    z-index:99999;max-width:92vw;transform:translateX(-50%);animation:popIn .18s ease;transform-origin:top center;
+  }
+  @keyframes popIn{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.9)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+  .pop button{font:inherit;font-weight:600;font-size:20px;padding:10px 18px;border-radius:14px;border:none;cursor:pointer;background:#f1eaff;color:#4a2c8a;transition:.15s;}
+  .pop button:hover{background:#e0d2ff;transform:translateY(-2px)}
+  .pop button.wrong{background:#ffe0e0;color:#c0392b;animation:shake .4s}
+
+  /* ---------- НИЗ КАРТОЧКИ ---------- */
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:28px;flex-wrap:wrap}
+  .primary{
+    font:inherit;font-weight:700;font-size:20px;padding:15px 34px;border-radius:18px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#8e6fd8,#c39bff);color:#fff;box-shadow:0 12px 25px rgba(142,111,216,.4);transition:.2s;
+  }
+  .primary:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+  .primary:not(:disabled){animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .ghost{
+    font:inherit;font-size:17px;font-weight:700;padding:13px 22px;border-radius:16px;border:2px solid #d0c2ff;
+    background:rgba(255,255,255,0.8);color:#6a4fa0;cursor:pointer;transition:.2s;
+  }
+  .ghost:hover{background:#fff;border-color:#8e6fd8}
+
+  .translation{
+    margin-top:20px;padding:18px 22px;border-radius:18px;background:rgba(247,243,255,0.85);color:#4a2c8a;
+    font-size:18px;line-height:1.8;border-left:6px solid #c9b6ff;animation:cardIn .35s ease;font-weight:400;
+  }
+  .hidden{display:none!important}
+
+  /* ---------- ЭКРАН СТАРТА ---------- */
+  .start-screen {text-align:center;padding:20px 0;}
+  .start-screen h2 {font-size:32px;color:#4a2c8a;margin-bottom:20px;font-weight:700;}
+  .start-screen p {font-size:20px;color:#3a2b5c;margin-bottom:35px;line-height:1.6;font-weight:400;}
+  .start-input-wrap {max-width:360px;margin:0 auto 30px;}
+  .start-input-wrap input {
+    width:100%;padding:16px 20px;font-size:22px;font-family:inherit;font-weight:600;color:#4a2c8a;
+    text-align:center;border:3px solid #d0c2ff;border-radius:18px;outline:none;background:rgba(255,255,255,0.9);transition:0.2s;
+  }
+  .start-input-wrap input:focus {border-color:#8e6fd8;background:#fff;box-shadow:0 0 0 6px rgba(142,111,216,.2);}
+
+  /* ---------- ИНТЕРАКТИВЫ ---------- */
+  .interactive-task {
+    background: rgba(255,255,255,0.9);border-radius: 24px;padding: 26px 30px;margin-top: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);border: 2px solid rgba(200, 180, 255, 0.5);animation: cardIn 0.5s ease;
+  }
+  .interactive-task h3 { text-align: center; color: #4a2c8a; font-size: 24px; margin-bottom: 16px; font-weight: 700; }
+  .interactive-task p { text-align: center; color: #5c4a80; font-size: 18px; line-height: 1.6; margin-bottom: 22px; font-weight: 400; }
+
+  .match-container { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+  .match-col { display: flex; flex-direction: column; gap: 12px; min-width: 120px; }
+  .match-item {
+    padding: 12px 20px; border-radius: 12px; background: #f1eaff; color: #5b3fa0;
+    font-weight: 600; font-size: 20px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: 0.2s; user-select: none;
+  }
+  .match-item:hover { background: #e0d2ff; }
+  .match-item.selected { border-color: #8e6fd8; background: #fff; box-shadow: 0 0 0 4px rgba(142,111,216,0.2); }
+  .match-item.matched { background: #e8faee; color: #268a4a; border-color: #46b96a; cursor: default; pointer-events: none; }
+
+  /* ---------- DRAG & DROP ---------- */
+  .drag-container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 15px; }
+  .drag-words {
+    display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; min-height: 80px;
+    padding: 20px; background: #faf8ff; border-radius: 16px; border: 2px dashed #d0c2ff; margin-bottom: 20px; width: 100%;
+  }
+  .drag-word {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100px; height: 100px; border-radius: 20px; background: #fff; border: 2px solid #d0c2ff;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08); cursor: grab; user-select: none; touch-action: manipulation;
+    transition: transform 0.15s, box-shadow 0.15s; position: relative; padding: 10px;
+  }
+  .drag-word::before { content: attr(data-emoji); font-size: 38px; line-height: 1; margin-bottom: 4px; }
+  .drag-word span { font-size: 16px; font-weight: 700; color: #4a2c8a; text-align: center; line-height: 1.1; word-break: break-word; }
+  .drag-word:active { cursor: grabbing; transform: scale(1.05); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+  .drag-word.dragging { opacity: 0.5; }
+  .drag-word.selected { border-color: #8e6fd8; background: #fff; box-shadow: 0 0 0 4px rgba(142,111,216,0.25); transform: scale(1.05); }
+  .drop-zone { cursor: pointer; }
+  
+  .drop-zone {
+    flex: 1; min-width: 200px; min-height: 140px; border: 3px dashed #d0c2ff; border-radius: 20px;
+    padding: 15px; background: #faf8ff; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; justify-content: center; transition: 0.2s;
+  }
+  .drop-zone.drag-over { background: #e9dcff; border-color: #8e6fd8; }
+  .drop-zone.correct { border-color: #46b96a; background: #e8faee; }
+  .drop-zone.incorrect { border-color: #ec7a7a; background: #fff0f0; }
+  .sort-box-title { font-weight: 700; color: #4a2c8a; text-align: center; font-size: 18px; margin-bottom: 5px; }
+
+  /* ---------- ПОПОВЕР В ИНТЕРАКТИВЕ ---------- */
+  .pop-inline {
+    position: absolute; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    padding: 10px; background: #fff; border-radius: 14px; box-shadow: 0 10px 25px rgba(70,40,130,.3), 0 0 0 1px rgba(180,150,240,.2); z-index: 9999; animation: popIn .15s ease;
+  }
+  .pop-inline button {
+    font: inherit; font-weight: 600; font-size: 18px; padding: 8px 14px; border-radius: 10px; border: none; cursor: pointer;
+    background: #f1eaff; color: #4a2c8a; transition: .15s;
+  }
+  .pop-inline button:hover { background: #e0d2ff; }
+  .pop-inline button.wrong { background: #ffe0e0; color: #c0392b; animation: shake .4s; }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="floating-elements"></div>
+<div id="stars"></div>
+
+<div id="meadow">
+  <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path fill="rgba(130,205,160,.35)" d="M0,150 C240,80 430,215 720,175 C1010,135 1210,215 1440,150 L1440,320 L0,320 Z"/>
+    <path fill="rgba(95,185,135,.45)" d="M0,215 C300,155 610,255 900,215 C1150,185 1310,245 1440,215 L1440,320 L0,320 Z"/>
+  </svg>
+</div>
+<div id="flowers"></div>
+
+<div id="hud">
+  <div class="brand">🧚‍♀️ Mia and the Blue Box</div>
+  <div class="progress"><div id="bar"></div></div>
+  <button id="soundBtn" title="Звук">🔊</button>
+</div>
+
+<main id="stage">
+  <section id="start-screen" class="card">
+    <div class="scene">🧚‍♀️✨📦</div>
+    <div class="start-screen">
+      <h2>Привет! Давай играть!</h2>
+      <p>Как тебя зовут? Впиши своё имя, и мы поможем Мие и Бену разгадать тайну синей коробки.</p>
+      <div class="start-input-wrap">
+        <input type="text" id="nameInput" placeholder="Твоё имя..." maxlength="30" autocomplete="off" autofocus>
+      </div>
+      <button id="startBtn" class="primary">Вперёд! 🚀</button>
+    </div>
+  </section>
+
+  <section id="card" class="card hidden">
+    <div id="scene" class="scene"></div>
+    <h1 id="title" class="title"></h1>
+    <p id="story" class="story"></p>
+    <div id="interactive-container"></div>
+    <div id="translation" class="translation hidden"></div>
+    <div class="card-foot">
+      <button id="trBtn" class="ghost">🇷🇺 Перевод</button>
+      <button id="nextBtn" class="primary" disabled>Дальше →</button>
+    </div>
+  </section>
+
+  <section id="final" class="card hidden"></section>
+</main>
+
+<script>
+/* =========================================================
+   ИСТОРИЯ (ПО ТВОЕЙ РАЗМЕТКЕ С ПОДСКАЗКАМИ В ВВОДЕ)
+   ========================================================= */
+const SLIDES = [
+  {
+    title: "1. Chapter 1: The Blue Box · Синяя коробка",
+    scene: "📦🪟👦",
+    stars: 0,
+    text: `Mia and her little brother Ben {0} to Grandma's house. Grandma {1} a nice old lady. She {2} music. She can {3} very well. One rainy day the children {4} to the old room. There are {5} (11) {6} (коробки) in the room. Some boxes {7} {8} (около) the window. Some boxes {9} {10} (на) the desks. One little blue box {11} {12} (под) a desk.`,
+    blanks: [
+      {type:'choice', opts:['go','went'], a:'went'},
+      {type:'choice', opts:['is','are'], a:'is'},
+      {type:'choice', opts:['teach','taught'], a:'taught'},
+      {type:'choice', opts:['sing','sang'], a:'sing'},
+      {type:'choice', opts:['go','went'], a:'went'},
+      {type:'input', a:'eleven'},           // (11) — цифра
+      {type:'input', a:'boxes'},            // (коробки) — перевод
+      {type:'choice', opts:['am','is','are'], a:'are'},
+      {type:'choice', opts:['near','on'], a:'near'},
+      {type:'choice', opts:['am','is','are'], a:'are'},
+      {type:'choice', opts:['on','in'], a:'on'},
+      {type:'choice', opts:['am','is','are'], a:'is'},
+      {type:'choice', opts:['under','on'], a:'under'}
+    ],
+    ru: "Мия и её младший брат Бен пошли в дом бабушки. Бабушка — милая пожилая леди. Она преподавала музыку. Она умеет очень хорошо петь. В один дождливый день дети пошли в старую комнату. В комнате одиннадцать коробок. Некоторые коробки рядом с окном. Некоторые коробки на столах. Одна маленькая синяя коробка под столом."
+  },
+  {
+    title: "2. Chapter 1: The Letter · Письмо",
+    scene: "📜🧚‍♀️🗺️",
+    stars: 0.15,
+    text: `"I see a blue box!" says Ben. Mia opens the box. There is a map and a letter in it. Mia {0} (читать) the letter: "Dear child, {1} {2} (игрушки) are gone! {3} (12) toys {4} in {5} house. Please help me! Fairy Lilly" "A fairy?" said Ben. "{6} (феи) are not real!" Then the map began to shine. A little fairy is {7} (на) the map. She waves to the {8} (дети). "Fairies are real!" said Mia. "Let's go!"`,
+    blanks: [
+      {type:'input', a:'read'},
+      {type:'choice', opts:['my','his'], a:'my'},
+      {type:'input', a:'toys'},
+      {type:'input', a:'twelve'},
+      {type:'choice', opts:['am not','is not','are not'], a:'are not'},
+      {type:'choice', opts:['their','our'], a:'their'},
+      {type:'input', a:'fairies'},
+      {type:'choice', opts:['on','in'], a:'on'},
+      {type:'input', a:'children'}
+    ],
+    ru: "«Я вижу синюю коробку!» — говорит Бен. Мия открывает коробку. В ней карта и письмо. Мия читает письмо: «Дорогой ребёнок, мои игрушки пропали! Двенадцать игрушек не в их доме. Пожалуйста, помоги мне! Фея Лили». «Фея?» — сказал Бен. «Феи не настоящие!» Тут карта начала светиться. Маленькая фея была на карте. Она помахала детям. «Феи настоящие!» — сказала Мия. «Пойдём!»"
+  },
+  {
+    title: "3. Chapter 2: The Garden · Сад",
+    scene: "🌹🦋🧚‍♀️",
+    stars: 0.2,
+    text: `The map shows the way to the garden. There are red and yellow {0} (розы). {1} (14) {2} are sitting on a big rose. A little fairy {3} {4} (в) the rose. "Hello! I {5} Lilly," she said. "These {6} {7} sisters." {8} (15) {9} (феи) came out of the roses. "{10} toy house is {11} (под) that tree," said Lilly. "There were {12} (17) {13} (игрушки) in it. Now there are only five!"`,
+    blanks: [
+      {type:'input', a:'roses'},
+      {type:'input', a:'fourteen'},
+      {type:'choice', opts:['butterfly','butterflies'], a:'butterflies'},
+      {type:'choice', opts:['am','is','are'], a:'is'},
+      {type:'choice', opts:['in','on'], a:'in'},
+      {type:'choice', opts:['am','is','are'], a:'am'},
+      {type:'choice', opts:['am','is','are'], a:'are'},
+      {type:'choice', opts:['my','her'], a:'my'},
+      {type:'input', a:'fifteen'},
+      {type:'input', a:'fairies'},
+      {type:'choice', opts:['our','their'], a:'our'},
+      {type:'choice', opts:['under','on'], a:'under'},
+      {type:'input', a:'seventeen'},
+      {type:'input', a:'toys'}
+    ],
+    ru: "Карта показывает путь в сад. Там красные и жёлтые розы. Четырнадцать бабочек сидят на большой розе. Маленькая фея в розе. «Привет! Я Лили», — сказала она. «Это мои сёстры». Пятнадцать фей вышли из роз. «Наш игрушечный домик под тем деревом», — сказала Лили. «В нём было семнадцать игрушек. Теперь только пять!»"
+  },
+  {
+    title: "4. Chapter 2: The Prints · Отпечатки",
+    scene: "👣🦆🌳",
+    stars: 0.3,
+    text: `The children {0} (идти) to the tree. Ben {1} (видеть) big prints {2} (около) the toy house. Mia {3} (рисовать) the prints. (Mia can {4} very well.) "{5} man has two feet. A {6} has two {7}. A {8} has two feet," said Ben. "But these prints have four {9}!"`,
+    blanks: [
+      {type:'choice', opts:['go','went'], a:'went'},
+      {type:'choice', opts:['see','saw'], a:'saw'},
+      {type:'choice', opts:['near','on'], a:'near'},
+      {type:'choice', opts:['draw','drew'], a:'drew'},
+      {type:'choice', opts:['draw','drew'], a:'draw'},
+      {type:'choice', opts:['A','An'], a:'A'},
+      {type:'choice', opts:['woman','women'], a:'woman'},
+      {type:'choice', opts:['foot','feet'], a:'feet'},
+      {type:'choice', opts:['child','children'], a:'child'},
+      {type:'choice', opts:['foot','feet'], a:'feet'}
+    ],
+    ru: "Дети пошли к дереву. Бен увидел большие отпечатки рядом с игрушечным домиком. Мия нарисовала отпечатки. (Мия умеет очень хорошо рисовать.) «У мужчины две ступни. У женщины две ступни. У ребёнка две ступни», — сказал Бен. «Но у этих отпечатков четыре ступни!»"
+  },
+  {
+    title: "5. Chapter 2: The Teeth · Зубы",
+    scene: "🦷🐶🔍",
+    stars: 0.5,
+    text: `"Look at this toy duck," said Mia. "I {0} (видеть) little {1} marks on it. One {2} (зуб) is small. These are many teeth!" "It {3} a man. It is not {4} woman. It is not a {5} (ребёнок)," said Lilly. "It is {6} animal!"`,
+    blanks: [
+      {type:'input', a:'see'},
+      {type:'choice', opts:['tooth','teeth'], a:'teeth'},
+      {type:'input', a:'tooth'},
+      {type:'choice', opts:['am not','is not','are not'], a:'is not'},
+      {type:'choice', opts:['a','an'], a:'a'},
+      {type:'input', a:'child'},
+      {type:'choice', opts:['a','an'], a:'an'}
+    ],
+    ru: "«Посмотри на эту игрушечную утку», — сказала Мия. «Я вижу маленькие следы зубов на ней. Один зуб маленький. Это многие зубы!» «Это не мужчина. Это не женщина. Это не ребёнок», — сказала Лили. «Это животное!»"
+  }
+];
+
+/* =========================================================
+   ИНТЕРАКТИВЫ
+   ========================================================= */
+const INTERACTIVES = {
+  // После 2-го слайда (index 1) - местоимения
+  1: {
+    title: "Помоги Мие прочитать письмо!",
+    desc: "Сопоставь личные местоимения с притяжательными, чтобы понять, кому принадлежат игрушки.",
+    render: function(container, onComplete) {
+      const pairs = [
+        { pers: 'I', poss: 'my' }, { pers: 'you', poss: 'your' },
+        { pers: 'he', poss: 'his' }, { pers: 'she', poss: 'her' },
+        { pers: 'it', poss: 'its' }, { pers: 'we', poss: 'our' },
+        { pers: 'they', poss: 'their' }
+      ];
+      
+      let selectedPers = null;
+      let matchedCount = 0;
+      
+      const matchContainer = document.createElement('div');
+      matchContainer.className = 'match-container';
+      
+      const col1 = document.createElement('div');
+      col1.className = 'match-col';
+      const col2 = document.createElement('div');
+      col2.className = 'match-col';
+      
+      const shuffledPoss = [...pairs].sort(() => Math.random() - 0.5);
+      
+      pairs.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'match-item';
+        el.textContent = p.pers;
+        el.dataset.pers = p.pers;
+        el.addEventListener('click', () => {
+          if (el.classList.contains('matched')) return;
+          document.querySelectorAll('.match-item').forEach(i => i.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedPers = el;
+        });
+        col1.appendChild(el);
+      });
+      
+      shuffledPoss.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'match-item';
+        el.textContent = p.poss;
+        el.dataset.pers = p.pers;
+        el.addEventListener('click', () => {
+          if (el.classList.contains('matched')) return;
+          if (!selectedPers) return;
+          
+          if (selectedPers.dataset.pers === p.pers) {
+            selectedPers.classList.add('matched');
+            selectedPers.classList.remove('selected');
+            el.classList.add('matched');
+            selectedPers = null;
+            matchedCount++;
+            goodSound();
+            if (matchedCount === pairs.length) setTimeout(() => onComplete(), 600);
+          } else {
+            el.classList.add('wrong');
+            badSound();
+            setTimeout(() => el.classList.remove('wrong'), 500);
+          }
+        });
+        col2.appendChild(el);
+      });
+      
+      matchContainer.appendChild(col1);
+      matchContainer.appendChild(col2);
+      container.appendChild(matchContainer);
+    }
+  },
+  // После 3-го слайда (index 2) - сортировка
+  2: {
+    title: "Разложи игрушки по коробкам!",
+    desc: "Перетащи игрушку в правильную коробку или нажми на игрушку, а потом на коробку: в левую — где y меняется на i + es, в правую — где просто добавляется s.",
+    render: function(container, onComplete) {
+      const words = [
+        { base: 'butterfly', type: 'ies', emoji: '🧸' },
+        { base: 'puppy', type: 'ies', emoji: '🧸' },
+        { base: 'lady', type: 'ies', emoji: '🧸' },
+        { base: 'baby', type: 'ies', emoji: '🧸' },
+        { base: 'boy', type: 's', emoji: '🧸' },
+        { base: 'toy', type: 's', emoji: '🧸' },
+        { base: 'day', type: 's', emoji: '🧸' },
+        { base: 'key', type: 's', emoji: '🧸' }
+      ];
+      
+      let placed = 0;
+      
+      const wrapper = document.createElement('div');
+      
+      const wordsContainer = document.createElement('div');
+      wordsContainer.className = 'drag-words';
+      
+      const sortContainer = document.createElement('div');
+      sortContainer.className = 'drag-container';
+      
+      const col1 = document.createElement('div');
+      col1.style.flex = '1';
+      col1.innerHTML = '<div class="sort-box-title">y → i + es</div><div class="drop-zone" id="zone-ies"></div>';
+      
+      const col2 = document.createElement('div');
+      col2.style.flex = '1';
+      col2.innerHTML = '<div class="sort-box-title">y + s</div><div class="drop-zone" id="zone-s"></div>';
+      
+      sortContainer.appendChild(col1);
+      sortContainer.appendChild(col2);
+      
+      const shuffled = [...words].sort(() => Math.random() - 0.5);
+      
+      shuffled.forEach(w => {
+        const el = document.createElement('div');
+        el.className = 'drag-word';
+        el.dataset.type = w.type;
+        el.dataset.emoji = w.emoji;
+        el.innerHTML = `<span>${w.base}</span>`;
+        el.draggable = true;
+        
+        el.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', w.type);
+          e.dataTransfer.setData('word', w.base);
+          el.classList.add('dragging');
+        });
+        
+        el.addEventListener('dragend', () => {
+          el.classList.remove('dragging');
+        });
+        
+        wordsContainer.appendChild(el);
+      });
+      
+      let selectedWord = null;
+
+      const tryPlace = (wordEl, zone, expectedType) => {
+        if (!wordEl || wordEl.classList.contains('placed')) return;
+
+        if (wordEl.dataset.type === expectedType) {
+          zone.appendChild(wordEl);
+          wordEl.classList.add('placed');
+          wordEl.classList.remove('selected');
+          wordEl.draggable = false;
+          wordEl.style.background = '#e8faee';
+          wordEl.style.border = '2px solid #46b96a';
+          wordEl.style.cursor = 'default';
+          if (selectedWord === wordEl) selectedWord = null;
+          placed++;
+          goodSound();
+
+          if (placed === words.length) {
+            document.getElementById('zone-ies').classList.add('correct');
+            document.getElementById('zone-s').classList.add('correct');
+            setTimeout(() => onComplete(), 600);
+          }
+        } else {
+          badSound();
+          zone.classList.add('incorrect');
+          setTimeout(() => zone.classList.remove('incorrect'), 500);
+        }
+      };
+
+      // Выбор игрушки по клику/тапу
+      wordsContainer.querySelectorAll('.drag-word').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (el.classList.contains('placed')) return;
+          if (selectedWord === el) {
+            el.classList.remove('selected');
+            selectedWord = null;
+            return;
+          }
+          wrapper.querySelectorAll('.drag-word.selected').forEach(i => i.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedWord = el;
+        });
+      });
+
+      const setupDropZone = (zoneId, expectedType) => {
+        const zone = document.getElementById(zoneId);
+
+        // Нажатие на коробку, когда игрушка выбрана
+        zone.addEventListener('click', () => {
+          if (!selectedWord) return;
+          tryPlace(selectedWord, zone, expectedType);
+        });
+
+        // Перетаскивание мышью (десктоп)
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('drag-over');
+        });
+
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('drag-over');
+        });
+
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+
+          const draggedWord = e.dataTransfer.getData('word');
+          if (!draggedWord) return;
+
+          const wordEl = [...wordsContainer.children].find(child =>
+            child.querySelector('span').textContent === draggedWord && !child.classList.contains('placed')
+          );
+
+          tryPlace(wordEl, zone, expectedType);
+        });
+      };
+
+      setTimeout(() => {
+        setupDropZone('zone-ies', 'ies');
+        setupDropZone('zone-s', 's');
+      }, 0);
+      
+      wrapper.appendChild(wordsContainer);
+      wrapper.appendChild(sortContainer);
+      container.appendChild(wrapper);
+    }
+  },
+  // После 4-го слайда (index 3) - предлоги
+  3: {
+    title: "Верни игрушки домой!",
+    desc: "Вставь правильные предлоги (near, in, on, under), чтобы помочь феям.",
+    render: function(container, onComplete) {
+      const sentences = [
+        { text: 'The map is {0} the box.', blank: 'in', options: ['in', 'on'] },
+        { text: 'The fairy is {0} the rose.', blank: 'in', options: ['in', 'on'] },
+        { text: 'The prints are {0} the toy house.', blank: 'near', options: ['near', 'under'] },
+        { text: 'The blue box is {0} the desk.', blank: 'under', options: ['under', 'on'] },
+        { text: 'The toys are {0} the desks.', blank: 'on', options: ['on', 'in'] }
+      ];
+      
+      let solved = 0;
+      
+      const wrapper = document.createElement('div');
+      wrapper.style.display = 'flex';
+      wrapper.style.flexDirection = 'column';
+      wrapper.style.gap = '20px';
+      
+      sentences.forEach((s) => {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.justifyContent = 'center';
+        row.style.gap = '10px';
+        row.style.fontSize = '20px';
+        row.style.flexWrap = 'wrap';
+        
+        const parts = s.text.split('{0}');
+        const span1 = document.createElement('span');
+        span1.textContent = parts[0];
+        span1.style.fontWeight = '600';
+        
+        const blankWrap = document.createElement('span');
+        blankWrap.style.position = 'relative';
+        
+        const blankEl = document.createElement('span');
+        blankEl.className = 'blank';
+        blankEl.textContent = '____';
+        blankEl.style.minWidth = '80px';
+        blankEl.style.fontSize = '20px';
+        blankEl.style.padding = '2px 10px';
+        
+        // Русская подсказка в самом предложении, только для правильного варианта
+        let hintText = '';
+        if (s.blank === 'in') hintText = ' (в)';
+        else if (s.blank === 'on') hintText = ' (на)';
+        else if (s.blank === 'under') hintText = ' (под)';
+        else if (s.blank === 'near') hintText = ' (около)';
+        
+        const hintSpan = document.createElement('span');
+        hintSpan.textContent = hintText;
+        hintSpan.style.color = '#8e6fd8';
+        hintSpan.style.fontWeight = '400';
+        hintSpan.style.fontSize = '18px';
+        hintSpan.style.marginLeft = '2px';
+        
+        blankEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (blankEl.classList.contains('ok')) return;
+          
+          closePopover();
+          const pop = document.createElement('div');
+          pop.className = 'pop-inline';
+          
+          s.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = opt; // Только английский вариант, без перевода
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (opt === s.blank) {
+                blankEl.textContent = opt;
+                blankEl.classList.add('ok');
+                blankEl.classList.remove('bad');
+                closePopover();
+                solved++;
+                goodSound();
+                if (solved === sentences.length) {
+                  setTimeout(() => onComplete(), 600);
+                }
+              } else {
+                btn.classList.add('wrong');
+                blankEl.classList.add('bad');
+                badSound();
+                setTimeout(() => {
+                  btn.classList.remove('wrong');
+                  blankEl.classList.remove('bad');
+                }, 500);
+              }
+            });
+            pop.appendChild(btn);
+          });
+          
+          blankWrap.appendChild(pop);
+          openPop = pop;
+          
+          const r = blankEl.getBoundingClientRect();
+          pop.style.position = 'absolute';
+          pop.style.bottom = '100%';
+          pop.style.marginBottom = '8px';
+          pop.style.left = '50%';
+          pop.style.transform = 'translateX(-50%)';
+          pop.style.zIndex = '9999';
+        });
+        
+        const span2 = document.createElement('span');
+        span2.textContent = parts[1];
+        span2.style.fontWeight = '600';
+        
+        blankWrap.appendChild(blankEl);
+        blankWrap.appendChild(hintSpan);
+        row.appendChild(span1);
+        row.appendChild(blankWrap);
+        row.appendChild(span2);
+        wrapper.appendChild(row);
+      });
+      
+      container.appendChild(wrapper);
+    }
+  }
+};
+
+/* =========================================================
+   ОТПРАВКА РЕЗУЛЬТАТА
+   ========================================================= */
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScsr7Hl29roXcVcOi83SrIUStb3U8eqyj2PU8tQAjIFb6izCQ";
+
+function sendResult(name, correct, total, mistakes, time) {
+  const data = new FormData();
+  data.append("entry.1686545992", name);
+  data.append("entry.1381672458", correct);
+  data.append("entry.1003227158", total);
+  data.append("entry.1445414322", mistakes);
+  data.append("entry.1324949148", time);
+
+  fetch(FORM_URL + "/formResponse", {
+    method: "POST",
+    mode: "no-cors",
+    body: data
+  }).catch(err => console.warn("Ошибка отправки:", err));
+}
+
+/* =========================================================
+   ЭЛЕМЕНТЫ
+   ========================================================= */
+const bgEl        = document.getElementById('bg');
+const starsEl     = document.getElementById('stars');
+const flowersEl   = document.getElementById('flowers');
+const startScreen = document.getElementById('start-screen');
+const cardEl      = document.getElementById('card');
+const sceneEl     = document.getElementById('scene');
+const titleEl     = document.getElementById('title');
+const storyEl     = document.getElementById('story');
+const intCont     = document.getElementById('interactive-container');
+const transEl     = document.getElementById('translation');
+const trBtn       = document.getElementById('trBtn');
+const nextBtn     = document.getElementById('nextBtn');
+const barEl       = document.getElementById('bar');
+const finalEl     = document.getElementById('final');
+const soundBtn    = document.getElementById('soundBtn');
+const nameInput   = document.getElementById('nameInput');
+const startBtn    = document.getElementById('startBtn');
+
+let cur = 0;
+let solvedTotal = 0;
+let totalBlanks = SLIDES.reduce((s, x) => s + x.blanks.length, 0);
+let soundOn = true;
+let openPop = null;
+let intCompleted = false;
+
+let PLAYER_NAME = "Ученица"; 
+const mistakeSet = new Set(); 
+let startTime = 0; 
+let resultSent = false;
+
+function registerMistake(slideIdx, wrongAnswer) {
+  mistakeSet.add(`${slideIdx + 1}: ${wrongAnswer}`);
+}
+
+function formatTime(ms) {
+  const sec = Math.round(ms / 1000);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (m > 0) return `${m} мин ${s} сек`;
+  return `${s} сек`;
+}
+
+/* =========================================================
+   ЗВУКИ
+   ========================================================= */
+let actx = null;
+function beep(freq, dur, type = 'sine', vol = 0.06, delay = 0) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime + delay;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) {}
+}
+const goodSound = () => { beep(880, .12, 'sine', .07); beep(1320, .18, 'sine', .06, .1); };
+const badSound  = () => { beep(200, .2, 'square', .05); };
+const winSound  = () => {
+  [523, 659, 784, 1047].forEach((f, i) => beep(f, .22, 'sine', .07, i * .12));
+};
+
+/* =========================================================
+   ДЕКОРАЦИИ И АНИМАЦИЯ
+   ========================================================= */
+(function makeStars() {
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 78 + '%';
+    s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+    starsEl.appendChild(s);
+  }
+})();
+
+(function makeFlowers() {
+  const F = ['🌷','🌼','🌸','🌻','🌹','💐','🌺'];
+  for (let i = 0; i < SLIDES.length; i++) {
+    const f = document.createElement('div');
+    f.className = 'flower';
+    f.textContent = F[i % F.length];
+    f.style.left = (6 + i * 12 + Math.random() * 5) + '%';
+    f.style.fontSize = (28 + Math.random() * 16) + 'px';
+    f.style.transitionDelay = (i * 0.06) + 's';
+    flowersEl.appendChild(f);
+  }
+})();
+
+(function makeFloatingElements() {
+  const container = document.getElementById('floating-elements');
+  
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.random() * 40 + 15;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.animationDuration = (Math.random() * 15 + 15) + 's';
+    b.style.animationDelay = (Math.random() * 10) + 's';
+    container.appendChild(b);
+  }
+  
+  const leaves = ['🍃', '🌿', '✨', '🌸'];
+  for (let i = 0; i < 8; i++) {
+    const l = document.createElement('div');
+    l.className = 'leaf';
+    l.textContent = leaves[Math.floor(Math.random() * leaves.length)];
+    l.style.left = Math.random() * 100 + '%';
+    l.style.animationDuration = (Math.random() * 15 + 20) + 's';
+    l.style.animationDelay = (Math.random() * 15) + 's';
+    l.style.fontSize = (Math.random() * 15 + 15) + 'px';
+    container.appendChild(l);
+  }
+})();
+
+/* =========================================================
+   ЛОГИКА ПРОПУСКОВ
+   ========================================================= */
+function buildText(text, blanks) {
+  const frag = document.createDocumentFragment();
+  text.split(/(\{\d+\})/g).forEach(part => {
+    const m = /^\{(\d+)\}$/.exec(part);
+    if (m) frag.appendChild(makeBlank(blanks[+m[1]]));
+    else if (part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+
+function makeBlank(b) {
+  if (b.type === 'input') {
+    const wrap = document.createElement('span');
+    wrap.className = 'input-wrap';
+    const inp = document.createElement('input');
+    inp.className = 'blank-input';
+    inp.type = 'text';
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
+    inp.setAttribute('autocapitalize', 'off');
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); checkInput(inp, b); }
+    });
+    inp.addEventListener('blur', () => { if (inp.value.trim()) checkInput(inp, b); });
+    wrap.appendChild(inp);
+    return wrap;
+  }
+
+  const el = document.createElement('span');
+  el.className = 'blank';
+  el.textContent = '____';
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    if (el.classList.contains('ok')) return;
+    openPopover(el, b);
+  });
+  return el;
+}
+
+function checkInput(inp, b) {
+  if (inp.classList.contains('ok')) return;
+  const val = inp.value.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!val) return;
+
+  if (val === b.a.toLowerCase()) {
+    inp.classList.remove('bad');
+    inp.classList.add('ok');
+    inp.readOnly = true;
+    inp.blur();
+    solvedTotal++;
+    updateProgress();
+    goodSound();
+    checkSlideDone();
+  } else {
+    inp.classList.add('bad');
+    badSound();
+    registerMistake(cur, val);
+    setTimeout(() => inp.classList.remove('bad'), 500);
+  }
+}
+
+/* =========================================================
+   ПОПОВЕР
+   ========================================================= */
+function openPopover(anchor, b) {
+  closePopover();
+
+  const pop = document.createElement('div');
+  pop.className = 'pop';
+
+  b.opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = opt;
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (opt.toLowerCase() === b.a.toLowerCase()) {
+        anchor.textContent = opt;
+        anchor.classList.remove('bad');
+        anchor.classList.add('ok');
+        closePopover();
+        solvedTotal++;
+        updateProgress();
+        goodSound();
+        checkSlideDone();
+      } else {
+        btn.classList.add('wrong');
+        anchor.classList.add('bad');
+        badSound();
+        registerMistake(cur, opt);
+        setTimeout(() => {
+          btn.classList.remove('wrong');
+          anchor.classList.remove('bad');
+        }, 500);
+      }
+    });
+    pop.appendChild(btn);
+  });
+
+  pop.style.left = '-9999px';
+  pop.style.top  = '-9999px';
+  document.body.appendChild(pop);
+  openPop = pop;
+
+  positionPopover(pop, anchor);
+
+  window.addEventListener('scroll', closePopover, { passive: true, once: true });
+  window.addEventListener('resize', closePopover, { once: true });
+}
+
+function positionPopover(pop, anchor) {
+  const margin = 10;
+  const r = anchor.getBoundingClientRect();
+  const pw = pop.offsetWidth;
+  const ph = pop.offsetHeight;
+
+  const half = pw / 2;
+  let left = r.left + r.width / 2;
+  left = Math.max(half + margin, Math.min(window.innerWidth - half - margin, left));
+
+  let top = r.bottom + margin;
+  if (top + ph > window.innerHeight - margin) {
+    const above = r.top - ph - margin;
+    if (above >= margin) top = above;
+    else top = Math.max(margin, window.innerHeight - ph - margin);
+  }
+
+  pop.style.left = left + 'px';
+  pop.style.top  = top + 'px';
+}
+
+function closePopover() {
+  if (openPop) { openPop.remove(); openPop = null; }
+}
+document.addEventListener('click', closePopover);
+
+/* =========================================================
+   ПРОГРЕСС
+   ========================================================= */
+function updateProgress() {
+  barEl.style.width = (solvedTotal / totalBlanks * 100) + '%';
+}
+
+let slideRewarded = false;
+
+/* =========================================================
+   ПРОВЕРКА СЛАЙДА
+   ========================================================= */
+function checkSlideDone() {
+  const items = storyEl.querySelectorAll('.blank, .blank-input');
+  const done = Array.from(items).every(e => e.classList.contains('ok'));
+  
+  if (done) {
+    if (INTERACTIVES[cur] && !intCompleted) {
+      nextBtn.disabled = true;
+      intCont.innerHTML = '';
+      
+      const taskDiv = document.createElement('div');
+      taskDiv.className = 'interactive-task';
+      
+      const h3 = document.createElement('h3');
+      h3.textContent = INTERACTIVES[cur].title;
+      
+      const p = document.createElement('p');
+      p.textContent = INTERACTIVES[cur].desc;
+      
+      const taskBody = document.createElement('div');
+      
+      taskDiv.appendChild(h3);
+      taskDiv.appendChild(p);
+      taskDiv.appendChild(taskBody);
+      
+      intCont.appendChild(taskDiv);
+      
+      INTERACTIVES[cur].render(taskBody, () => {
+        intCompleted = true;
+        taskDiv.style.borderColor = '#46b96a';
+        taskDiv.style.background = '#f0fff5';
+        taskDiv.innerHTML += '<p style="text-align:center;color:#268a4a;font-weight:700;margin-top:15px;">Отлично! 🎉</p>';
+        nextBtn.disabled = false;
+        setTimeout(winSound, 200);
+      });
+    } else {
+      nextBtn.disabled = false;
+    }
+    
+    if (!slideRewarded) {
+      slideRewarded = true;
+      const flower = flowersEl.children[cur];
+      if (flower) flower.classList.add('show');
+      setTimeout(winSound, 150);
+    }
+  }
+}
+
+/* =========================================================
+   РЕНДЕР
+   ========================================================= */
+function renderSlide(i) {
+  closePopover();
+  const s = SLIDES[i];
+  slideRewarded = false;
+  intCont.innerHTML = '';
+  intCompleted = false;
+
+  starsEl.style.opacity = s.stars;
+
+  sceneEl.textContent = s.scene;
+  titleEl.textContent = s.title;
+
+  storyEl.innerHTML = '';
+  storyEl.appendChild(buildText(s.text, s.blanks));
+
+  transEl.textContent = s.ru;
+  transEl.classList.add('hidden');
+  trBtn.textContent = '🇷🇺 Перевод';
+
+  nextBtn.disabled = true;
+  nextBtn.textContent = (i === SLIDES.length - 1) ? 'Финиш ✨' : 'Дальше →';
+
+  cardEl.classList.remove('hidden');
+  finalEl.classList.add('hidden');
+
+  cardEl.style.animation = 'none';
+  void cardEl.offsetWidth;
+  cardEl.style.animation = '';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   ФИНАЛ
+   ========================================================= */
+function showFinal() {
+  closePopover();
+  cardEl.classList.add('hidden');
+  finalEl.classList.remove('hidden');
+  
+  starsEl.style.opacity = 1;
+
+  const elapsed = formatTime(Date.now() - startTime);
+  const mistakesList = [...mistakeSet].join(", ");
+  const mistakesText = mistakesList || "нет";
+
+  finalEl.innerHTML = `
+    <div class="scene">🏆🧚‍♀️✨</div>
+    <h1 class="title">You did it! · Ты справилась, ${PLAYER_NAME}!</h1>
+    <p class="story" style="text-align:center;line-height:1.8">
+      The toys are back, and the fairies are happy!<br>
+      Ты прошла всю историю и разгадала все пропуски —
+      <b>${totalBlanks} из ${totalBlanks}</b>! 🌟<br>
+      <span style="font-size:19px;color:#6a4fa0">Ты теперь знаешь: единственное и множественное число, a/an, глаголы, предлоги места и притяжательные местоимения.</span>
+    </p>
+    <div class="card-foot" style="justify-content:center">
+      <button class="primary" id="againBtn">Играть снова 🔄</button>
+    </div>
+  `;
+
+  document.getElementById('againBtn').addEventListener('click', () => location.reload());
+  winSound();
+
+  if (!resultSent) {
+    resultSent = true;
+    sendResult(PLAYER_NAME, solvedTotal, totalBlanks, mistakesText, elapsed);
+  }
+}
+
+/* =========================================================
+   СТАРТ
+   ========================================================= */
+startBtn.addEventListener('click', () => {
+  const enteredName = nameInput.value.trim();
+  if (enteredName) PLAYER_NAME = enteredName;
+  
+  startScreen.classList.add('hidden');
+  cardEl.classList.remove('hidden');
+  
+  startTime = Date.now();
+  renderSlide(0);
+});
+
+nameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') startBtn.click();
+});
+
+/* =========================================================
+   КНОПКИ
+   ========================================================= */
+nextBtn.addEventListener('click', () => {
+  if (cur < SLIDES.length - 1) {
+    cur++;
+    renderSlide(cur);
+  } else {
+    showFinal();
+  }
+});
+
+trBtn.addEventListener('click', () => {
+  const hidden = transEl.classList.toggle('hidden');
+  trBtn.textContent = hidden ? '🇷🇺 Перевод' : '🇷🇺 Скрыть перевод';
+});
+
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+});
+
+updateProgress();
+</script>
+</body>
+</html>
